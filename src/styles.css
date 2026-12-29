@@ -366,6 +366,7 @@ footer{background:rgba(6,21,34,.96);color:#dce7ef;padding:55px 5% 22px;border-ra
   .bottom-nav a.tab-book:hover .tab-ico{transform:translateY(-2px)}
   .bottom-nav a.tab-book.active .tab-ico{box-shadow:0 12px 30px rgba(255,100,45,.62),0 0 0 3px rgba(255,100,45,.2)}
   body{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  body[data-page]:not([data-page="home"]) footer{display:none}
 }
 @media(max-width:560px){
   .navbar{height:60px;padding:0 12px}
