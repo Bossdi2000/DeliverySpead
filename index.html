@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="DeliverySPEED Logistics — local and international shipping, parcel collection and tracking.">
+<title>DeliverySPEED Logistics | Ship with confidence</title>
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=85" fetchpriority="high">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<div class="app-shell">
+<div class="topbar"><span>✉ support@deliveryspeed.example</span><span>📍 Serving local and international destinations</span><span>Mon–Sat · Customer support</span></div>
+<header class="navbar">
+  <a class="brand" href="#home"><span class="brand-mark">D</span><span>DeliverySPEED<small>LOGISTICS & CARGO</small></span></a>
+  <nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#services">Our Services</a><a href="#booking">Book a Delivery</a><a href="#tracking">Track Parcel</a><a href="#about">About Us</a><a href="/partner.html">Partner Portal</a><a href="#contact">Contact</a></nav>
+  <div class="nav-actions"><a class="btn btn-orange" href="#booking">Book a Shipment →</a><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button></div>
+</header>
+<main>
+<section class="hero" id="home"><div class="hero-panel"><div class="hero-inner">
+  <div><span class="eyebrow">Reliable logistics. Delivered.</span><h1>Delivering your world <span style="color:#ff8057">faster</span> than ever.</h1><p>From local pickups to international shipping, DeliverySPEED helps move your parcels, packages and cargo with care, clear communication and dependable service.</p><div class="hero-buttons"><a class="btn btn-orange" href="#booking">Book a delivery ↗</a><a class="btn btn-outline" href="#tracking">Track your parcel</a></div><div class="trustline"><span>Easy online booking</span><span>Shipment updates</span><span>Customer support</span></div></div>
+  <div class="hero-card glass"><div class="hero-slides" id="heroSlides">
+    <img class="is-active" alt="Logistics delivery van on an urban street" src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1000&q=85" fetchpriority="high" decoding="async" width="1000" height="225">
+    <img alt="Warehouse shelves with parcels ready for dispatch" data-src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1000&q=85" decoding="async" width="1000" height="225">
+    <img alt="Delivery truck prepared for local and international cargo" data-src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=1000&q=85" decoding="async" width="1000" height="225">
+    <div class="slide-dots" role="tablist" aria-label="Hero images"><button class="active" type="button" aria-label="Show image 1"></button><button type="button" aria-label="Show image 2"></button><button type="button" aria-label="Show image 3"></button></div>
+  </div><div class="hero-card-bottom"><div><strong id="heroSlideTitle">Your delivery, in motion.</strong><small id="heroSlideSub">Book, track and stay informed.</small></div><span class="live">● Ready to ship</span></div></div>
+</div></div></section>
+<div class="stats"><div class="glass stat"><strong>Local</strong><span>Door-to-door delivery</span></div><div class="glass stat"><strong>Global</strong><span>International shipping options</span></div><div class="glass stat"><strong>24/7</strong><span>Online booking access</span></div><div class="glass stat"><strong>Care</strong><span>Support at every step</span></div></div>
+<section class="section" id="services"><div class="section-head" data-reveal><span class="eyebrow">What we do</span><h2>Comprehensive shipping solutions tailored to your needs</h2><p>From a single parcel to business cargo, choose a service that fits your delivery needs.</p></div><div class="service-grid">
+  <article class="glass service" data-reveal><div class="service-icon">⌂</div><h3>Local Delivery</h3><p>Convenient collection and delivery for parcels within our available local service areas.</p><a class="more" href="#booking">Service details →</a></article>
+  <article class="glass service" data-reveal><div class="service-icon">✈</div><h3>International Shipping</h3><p>Shipping support for customers sending parcels and cargo across borders and destinations.</p><a class="more" href="#booking">Service details →</a></article>
+  <article class="glass service" data-reveal><div class="service-icon">▣</div><h3>Air Freight</h3><p>Explore air cargo options for shipments where speed and careful coordination matter.</p><a class="more" href="#booking">Service details →</a></article>
+  <article class="glass service" data-reveal><div class="service-icon">▤</div><h3>Business Deliveries</h3><p>Delivery support for shops, offices and businesses with regular shipping requirements.</p><a class="more" href="#booking">Service details →</a></article>
+  <article class="glass service" data-reveal><div class="service-icon">♧</div><h3>Parcel Collection</h3><p>Request a pickup and provide the collection details when making your booking online.</p><a class="more" href="#booking">Service details →</a></article>
+  <article class="glass service" data-reveal><div class="service-icon">◇</div><h3>Cargo Solutions</h3><p>Tell us about your cargo size, weight and destination so our team can review your request.</p><a class="more" href="#booking">Service details →</a></article>
+</div></section>
+<section class="booking-wrap" id="booking"><div class="booking-layout"><div class="booking-copy" data-reveal><span class="eyebrow">Start shipping</span><h2>Get an instant quote &amp; book</h2><p>Enter your collection and destination details to calculate your delivery price in <span data-cur-full>South African Rand</span> (<span data-cur-code>ZAR</span>). Confirm the amount, then confirm your booking.</p><ul class="checklist"><li>Automatic distance-based pricing (hybrid)</li><li>Transparent fee breakdown before you pay</li><li>Confirm booking and get a tracking reference</li><li>Booking reference &amp; live tracking status</li></ul>
+<div class="quote-note"><strong>How pricing works</strong><span>Base fee + distance (per km) + parcel/vehicle/speed options. Final amount is confirmed by our server before payment.</span></div>
+</div>
+<div class="glass panel" data-reveal><h3>Delivery price calculator</h3><p class="sub">Get your quote instantly. Fields marked * are required.</p><form id="bookingForm" novalidate><div class="form-grid">
+  <div class="field"><label for="sender">Sender full name *</label><input id="sender" required placeholder="Your full name" autocomplete="name"></div>
+  <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" required type="tel" placeholder="+27..." autocomplete="tel"></div>
+  <div class="field"><label for="email">Email address *</label><input id="email" required type="email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field"><label for="service">Shipping service *</label><select id="service" required>
+    <option value="">Select service</option>
+    <option value="Local Delivery">Local Delivery</option>
+    <option value="Same-Day Express">Same-Day Express</option>
+    <option value="Business Delivery">Business Delivery</option>
+    <option value="International Shipping">International Shipping</option>
+    <option value="Air Freight">Air Freight</option>
+    <option value="Cargo Solutions">Cargo Solutions</option>
+  </select></div>
+  <div class="field full"><label for="from">Pickup location *</label><input id="from" required placeholder="e.g. Benoni, Gauteng" autocomplete="off"></div>
+  <div class="field full"><label for="to">Delivery destination *</label><input id="to" required placeholder="e.g. Sandton, Johannesburg" autocomplete="off"></div>
+  <div class="field"><label for="parcel">Parcel type *</label><select id="parcel" required>
+    <option value="">Select parcel type</option>
+    <option value="Documents">Documents</option>
+    <option value="Small parcel">Small parcel</option>
+    <option value="Box / package">Box / package</option>
+    <option value="Large parcel">Large parcel</option>
+    <option value="Commercial cargo">Commercial cargo</option>
+    <option value="Other">Other</option>
+  </select></div>
+  <div class="field"><label for="vehicle">Delivery vehicle</label><select id="vehicle">
+    <option value="Motorbike">Motorbike</option>
+    <option value="Car / Bakkie">Car / Bakkie</option>
+    <option value="Van / Truck">Van / Truck</option>
+  </select></div>
+  <div class="field"><label for="speed">Delivery option</label><select id="speed">
+    <option value="Standard">Standard delivery</option>
+    <option value="Same-Day Express">Same-Day Express</option>
+    <option value="Economy (2-3 days)">Economy (2-3 days)</option>
+  </select></div>
+  <div class="field"><label for="extraStops">Extra stops</label><input id="extraStops" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
+  <div class="field"><label for="weight">Approximate weight</label><input id="weight" placeholder="e.g. 5 kg"></div>
+  <div class="field"><label for="distanceManual">Distance (km) <span class="muted">(auto when API connected)</span></label><input id="distanceManual" type="number" min="0" step="0.1" placeholder="e.g. 35" inputmode="decimal"></div>
+  <div class="field full"><label for="notes">Additional information</label><textarea id="notes" placeholder="Parcel dimensions, preferred collection date, special instructions..."></textarea></div>
+  </div>
+  <div class="quote-actions">
+    <button class="btn btn-outline" type="button" id="calcQuoteBtn">Calculate price</button>
+    <button class="btn btn-orange" type="submit" id="bookPayBtn">Get quote &amp; proceed</button>
+  </div>
+  <p class="notice" id="quoteNotice">Distance is calculated automatically on our server (free road-route service). If the quote service is not connected, you can enter distance manually for an estimate.</p>
+
+  <div class="quote-result" id="quoteResult" aria-live="polite">
+    <div class="quote-result-head"><div><span class="eyebrow">Your quotation</span><h4 id="quoteRefLabel">DeliverySPEED Quote</h4></div><div class="quote-total-wrap"><span>Total to pay</span><strong id="quoteTotal">R0.00</strong></div></div>
+    <div class="quote-meta" id="quoteMeta"></div>
+    <div class="quote-breakdown" id="quoteBreakdown"></div>
+    <div class="quote-pay">
+      <button class="btn btn-orange" type="button" id="confirmBookingBtn" disabled>Confirm booking</button>
+      <p class="notice small">Confirm your booking to lock in your tracking ID, then pay securely online in <span data-cur-full>South African Rand</span> (<span data-cur-code>ZAR</span>) via Paystack.</p>
+    </div>
+  </div>
+
+  <div class="paystack-card" id="paystackBox" style="display:none">
+    <div class="paystack-head">
+      <div><span class="paystack-tag">PAYSTACK SECURE CHECKOUT</span><h4>Pay for your delivery</h4></div>
+      <strong id="psAmount">R0.00</strong>
+    </div>
+    <p class="pay-methods">Pay in <span data-cur-code>ZAR</span> (<span data-cur-sym>R</span>) right here on this page via Paystack — choose your method inside our secure checkout window (no leaving DeliverySPEED). Options shown depend on your merchant account's enabled channels.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 12px">
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px"><strong style="font-size:13px" id="psM1Title">Card payment</strong><div class="muted" style="font-size:12px" id="psM1Desc">Visa / Mastercard</div></div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px"><strong style="font-size:13px" id="psM2Title">Bank Transfer</strong><div class="muted" style="font-size:12px" id="psM2Desc">Instant EFT / bank transfer account details</div></div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 10px"><strong style="font-size:13px" id="psM3Title">More options</strong><div class="muted" style="font-size:12px" id="psM3Desc">Apple Pay, Google Pay, Capitec Pay</div></div>
+    </div>
+    <div class="paystack-row">
+      <label for="psEmail">Receipt email</label>
+      <input type="email" id="psEmail" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <button class="btn btn-orange" type="button" id="payNowBtn">Pay securely with Paystack</button>
+    <p class="notice small" id="payNotice" aria-live="polite">Paystack's secure checkout opens directly on this page — card payment, bank transfer account details, and other methods without being redirected away. We verify payment on our server before marking your booking paid.</p>
+  </div>
+
+  <div class="success" id="bookingSuccess" role="status"></div>
+</form></div></div></section><section class="track-section" id="tracking"><div class="track-panel" data-reveal><div class="track-inner"><span class="eyebrow">Shipment updates</span><h2>Track your parcel</h2><p>Enter your tracking number to see live status and location updates from our team.</p>
+<div class="pay-callback-banner" id="payCallbackBanner" role="status" style="display:none"></div>
+<form class="track-form" id="trackForm"><input id="trackingNumber" placeholder="Enter tracking number (e.g. DS1234567)" required><button class="btn btn-orange" type="submit">Track shipment</button></form>
+<div class="my-bookings" id="myBookings"><div class="my-bookings-head"><strong>Your bookings on this device</strong><span class="muted">Saved on this browser so you can track anytime</span></div><div id="myBookingsList" class="my-bookings-list"><div class="muted" style="font-size:12px">No bookings saved on this device yet.</div></div></div>
+<div class="track-result" id="trackResult" aria-live="polite"></div>
+<div class="track-map-wrap" id="trackMapWrap"><div class="track-map-head"><strong>Parcel location on map</strong><a id="trackMapLink" href="#" target="_blank" rel="noopener">Open in Google Maps</a></div><div id="trackMapCanvas" class="track-map-canvas"></div><div class="muted" id="trackMapMeta" style="font-size:12px;margin-top:8px"></div></div>
+</div></div></section>
+<section class="section" id="about"><div class="section-head" data-reveal><span class="eyebrow">Why DeliverySPEED</span><h2>Logistics made clearer and simpler</h2><p>We aim to make arranging a delivery straightforward, with helpful communication from booking through to delivery.</p></div><div class="why-grid">
+  <div class="glass why" data-reveal><span class="why-icon">✓</span><div><h3>Convenient online booking</h3><p>Send a shipment request whenever it suits you.</p></div></div>
+  <div class="glass why" data-reveal><span class="why-icon">✓</span><div><h3>Helpful communication</h3><p>Keep in touch with our team about your shipment.</p></div></div>
+  <div class="glass why" data-reveal><span class="why-icon">✓</span><div><h3>Shipping options</h3><p>Request local, international and cargo services.</p></div></div>
+  <div class="glass why" data-reveal><span class="why-icon">✓</span><div><h3>Shipment visibility</h3><p>Use a tracking reference to check available updates.</p></div></div>
+</div></section>
+<section class="section" style="padding-top:0"><div class="section-head" data-reveal><span class="eyebrow">Customer feedback</span><h2>What our customers say</h2><p>Customer testimonials can be added here after receiving permission to publish genuine feedback.</p></div><div class="glass testimonial" data-reveal style="max-width:650px;margin:auto;text-align:center"><div class="stars">★★★★★</div><p>“Your customer feedback will appear here. We believe in sharing real experiences from customers who have used our services.”</p><strong>DeliverySPEED Customer Team</strong><small>Sample placeholder — replace with an approved customer review.</small></div></section>
+<section class="section" style="padding-top:0"><div class="section-head" data-reveal><span class="eyebrow">Need to know</span><h2>Frequently asked questions</h2></div><div class="faq-list">
+  <details class="glass faq" data-reveal><summary>How do I book a delivery?</summary><p>Complete the shipment booking request above. The team should confirm service availability, price and collection arrangements before the shipment is accepted.</p></details>
+  <details class="glass faq" data-reveal><summary>Can I send parcels internationally?</summary><p>Choose International Shipping in the booking form and enter the destination country. Availability, customs requirements and pricing must be confirmed for the route.</p></details>
+  <details class="glass faq" data-reveal><summary>How can I track my parcel?</summary><p>Enter the tracking reference supplied by DeliverySPEED. Live tracking requires connection to an operational shipment-management system.</p></details>
+  <details class="glass faq" data-reveal><summary>How is the delivery price calculated?</summary><p>Enter your pickup and destination to get an instant hybrid quote in <span data-cur-code>ZAR</span> (<span data-cur-sym>R</span>). We calculate road distance automatically and apply: base fee + per-km distance charge + parcel/vehicle/express surcharges + any extra stops. The final amount is confirmed by our server before booking confirmation.</p></details>
+</div></section>
+<section class="cta" id="contact"><div><h2>Ready to move your parcel?</h2><p>Send a booking request and let our team help with your shipment.</p></div><a class="btn" href="#booking">Book a shipment →</a></section>
+</main>
+<footer><div class="footer-grid"><div><a class="brand" href="#home" style="color:#fff"><span class="brand-mark">D</span><span>DeliverySPEED<small style="color:#aebdca">LOGISTICS & CARGO</small></span></a><p>Moving parcels and cargo with care. Contact us to confirm service coverage, rates and shipping arrangements.</p></div><div><h4>Quick links</h4><div class="footer-links"><a href="#home">Home</a><a href="#services">Our services</a><a href="#booking">Book a delivery</a><a href="#tracking">Track parcel</a><a href="/partner.html">Partner portal</a></div></div><div><h4>Our services</h4><div class="footer-links"><a href="#services">Local delivery</a><a href="#services">International shipping</a><a href="#services">Air freight</a><a href="#services">Cargo solutions</a></div></div><div><h4>Contact</h4><div class="footer-links"><a href="mailto:YOUR-EMAIL">Add business email</a><a href="tel:YOUR-PHONE">Add business phone</a><span data-cur-region>South Africa · Local &amp; international courier</span><span>Online <span data-cur-code>ZAR</span> payments via Paystack</span></div></div></div><div class="copyright"><span>© <span id="year"></span> DeliverySPEED Logistics. All rights reserved.</span><span>Privacy Policy · Terms & Conditions</span></div></footer>
+</div>
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="#home" class="active"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#services"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Services</a>
+  <a href="#booking"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15h6"/></svg>Book</a>
+  <a href="#tracking"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Track</a>
+  <a href="#contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/></svg>Contact</a>
+</nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="/src/main.js"></script>
+</body></html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>DeliverySPEED Admin</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/src/styles.css">
+<style>
+  body{background:#f3f6fa;color:#172536}
+  .aw{max-width:1360px;margin:24px auto;padding:0 18px}
+  .atop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap}
+  .atop h1{margin:4px 0 2px;font-size:30px;color:#071b2b;letter-spacing:-.8px}
+  .acard{background:#fff;border:1px solid #e5ebf1;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(12,43,67,.06);margin-bottom:16px}
+  .agrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+  .metric span{display:block;font-size:11px;color:#687789;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+  .metric strong{display:block;font-size:28px;color:#071b2b;margin-top:4px}
+  .metric small{color:#687789;font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row .field{min-width:150px;flex:1}
+  .field label{display:block;font-size:11px;font-weight:800;color:#435365;margin-bottom:6px}
+  .field input,.field select,.field textarea{width:100%;border:1px solid #dce4eb;border-radius:10px;padding:10px 11px;font:inherit;font-size:13px;background:#fff;color:#172536;box-sizing:border-box}
+  .field textarea{min-height:64px;resize:vertical}
+  .btn-sm{padding:9px 14px;font-size:12px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .bar-left{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#eef3f7;color:#34465a;white-space:nowrap}
+  .pill.paid,.pill.approved{background:#eaf9f1;color:#176b42}
+  .pill.unpaid,.pill.rejected,.pill.suspended{background:#fdeeee;color:#b33a2b}
+  .pill.pending,.pill.offered,.pill.open,.pill.declined{background:#fff8e8;color:#8a5b00}
+  .pill.confirmed,.pill.accepted,.pill.proposed{background:#eaf3ff;color:#1b5fb3}
+  .pill.collected,.pill.paid_out{background:#f0ecff;color:#5a3db3}
+  .pill.in_transit{background:#eaf7ff;color:#0b6b8f}
+  .pill.delivered,.pill.success{background:#eaf9f1;color:#176b42}
+  .pill.cancelled{background:#fdeeee;color:#b33a2b}
+  .pill.quoted{background:#f3f5f8;color:#55657a}
+  table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 10px;border-bottom:1px solid #edf1f4;text-align:left;vertical-align:top}
+  th{font-size:11px;color:#687789;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+  tr:hover td{background:#fafcfe}
+  .muted{color:#687789;font-size:12px}.err{color:#b33a2b;font-size:13px}.ok{color:#176b42;font-size:13px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(420px,1.05fr);gap:16px;align-items:start}
+  .detail-empty{padding:28px 10px;text-align:center;color:#687789;font-size:13px}
+  .dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #edf1f4}
+  .dhead h3{margin:0;font-size:22px;color:#071b2b}.dhead .ref{font-size:12px;color:#687789;margin-top:4px}
+  .dtotal{text-align:right}.dtotal span{display:block;font-size:11px;color:#687789;font-weight:800;text-transform:uppercase}.dtotal strong{font-size:28px;color:#071b2b}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:14px}
+  .di span{display:block;font-size:10px;color:#687789;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+  .di strong{font-size:13px;color:#172536;word-break:break-word}
+  .dsection{margin-top:16px;padding-top:14px;border-top:1px solid #edf1f4}
+  .dsection h4{margin:0 0 10px;font-size:14px;color:#071b2b}
+  .pay-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0f3f6;font-size:13px}
+  .pay-row:last-child{border-bottom:0}
+  .status-msg{margin-top:8px;font-size:12px;min-height:18px}
+  .mono{font-family:Consolas,ui-monospace,monospace}
+  .map-box{margin:8px 0 10px;border:1px solid #dce4eb;border-radius:12px;overflow:hidden;background:#eaf1f6}
+  #adminMap{width:100%;height:270px}
+  .map-hint{font-size:11px;color:#687789;padding:7px 10px;background:#f8fafc;border-top:1px solid #e5ebf1}
+  .tab-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab-btn{border:1px solid #dce4eb;background:#fff;color:#34465a;padding:11px 18px;border-radius:12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .tab-btn.active{background:#071b2b;color:#fff;border-color:#071b2b}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .badge-count{background:#ff642d;color:#fff;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
+  .subbox{background:#f8fafc;border:1px solid #e6edf4;border-radius:12px;padding:13px;margin-bottom:12px}
+  .subbox h5{margin:0 0 8px;font-size:12px;font-weight:800;color:#071b2b;text-transform:uppercase;letter-spacing:.4px}
+  .prov-card{border:1px solid #e5ebf1;border-radius:14px;padding:16px;margin-bottom:14px;background:#fff}
+  .partner-card{border:1px solid #e5ebf1;border-radius:14px;padding:15px;margin-bottom:12px;background:#fff}
+  .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .pgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .check-label{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#172536;padding:9px 0}
+  .check-label input{width:auto}
+  .link-btn{color:#0b66c2;font-weight:800;font-size:12px;text-decoration:none}
+  pre.wrap{white-space:pre-wrap;word-break:break-word;background:#071b2b;color:#e6f0f8;padding:12px;border-radius:10px;font-size:11px;line-height:1.5;margin:8px 0;max-height:260px;overflow:auto}
+  .po-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .ops-strip{background:#fff;border:1px solid #e5ebf1;border-radius:12px;padding:10px 14px;font-size:12px;color:#435365;margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  @media(max-width:1180px){.layout{grid-template-columns:1fr}.agrid{grid-template-columns:repeat(3,1fr)}.pgrid{grid-template-columns:repeat(2,1fr)}.po-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:700px){.agrid{grid-template-columns:repeat(2,1fr)}.dgrid,.pgrid,.pgrid3,.po-grid{grid-template-columns:1fr}table{display:block;overflow:auto}}
+  @media(max-width:480px){.agrid{grid-template-columns:1fr 1fr}.metric strong{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="aw">
+  <div class="atop">
+    <div>
+      <span class="eyebrow" style="color:#ff642d">DeliverySPEED</span>
+      <h1>Admin dashboard</h1>
+      <div class="muted">Orders, live tracking, partner network, external couriers, <span data-cur-code>ZAR</span> payments and payouts.</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span id="connBadge" class="pill">Connecting...</span>
+      <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">Refresh</button>
+      <a class="btn btn-outline btn-sm" href="/">Back to website</a>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+    <span id="authMsg" class="login-note muted">Connecting automatically...</span>
+    <button class="btn btn-outline btn-sm" id="copyStatusBtn" type="button" style="padding:4px 9px;font-size:11px">Copy status</button>
+  </div>
+
+  <div class="agrid">
+    <div class="acard metric"><span>Total orders</span><strong id="mTotal">-</strong><small>All quotes/bookings</small></div>
+    <div class="acard metric"><span>Confirmed / Active</span><strong id="mActive">-</strong><small>Needs action or in progress</small></div>
+    <div class="acard metric"><span>Paid</span><strong id="mPaid">-</strong><small>Payment confirmed</small></div>
+    <div class="acard metric"><span>Unpaid</span><strong id="mUnpaid">-</strong><small>Awaiting payment</small></div>
+    <div class="acard metric"><span>Revenue (paid)</span><strong id="mRevenue">-</strong><small><span data-cur-code>ZAR</span> received</small></div>
+  </div>
+
+  <div class="ops-strip" id="opsBar">Loading network summary...</div>
+
+  <div class="tab-bar" id="adminTabs">
+    <button class="tab-btn active" data-tab="orders" type="button">Orders &amp; Dispatch</button>
+    <button class="tab-btn" data-tab="partners" type="button">Partners <span class="badge-count" id="tabPendingBadge" style="display:none">0</span></button>
+    <button class="tab-btn" data-tab="providers" type="button">Providers &amp; Paystack</button>
+    <button class="tab-btn" data-tab="payouts" type="button">Payouts &amp; Margin</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-orders">
+    <div class="layout">
+      <div class="acard">
+        <div class="bar">
+          <div class="bar-left">
+            <h3 style="margin:0;font-size:18px">Orders &amp; bookings</h3>
+            <span class="muted" id="ordersCount"></span>
+          </div>
+          <div class="bar-left">
+            <input id="searchBox" placeholder="Search ref, name, phone, waybill..." style="border:1px solid #dce4eb;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;min-width:220px">
+            <select id="statusFilter" style="border:1px solid #dce4eb;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px">
+              <option value="">All statuses</option>
+              <option value="quoted">Quoted</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="collected">Collected</option>
+              <option value="in_transit">In transit</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="paid">Paid</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Ref / Tracking ID</th><th>Date</th><th>Customer</th><th>Route</th><th>Service</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+            <tbody id="quotesBody"><tr><td colspan="9" class="muted" style="padding:24px 10px;text-align:center">Loading orders...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="acard" id="detailCard">
+        <div class="detail-empty" id="detailEmpty">Select an order to assign a courier/provider, update its live map location, and manage payment status.</div>
+        <div id="detailContent" style="display:none">
+          <div class="dhead">
+            <div><h3 id="dTitle">Order</h3><div class="ref" id="dRef"></div></div>
+            <div class="dtotal"><span>Total (<span data-cur-code>ZAR</span>)</span><strong id="dTotal">0.00</strong></div>
+          </div>
+
+          <div class="dgrid">
+            <div class="di"><span>Customer</span><strong id="dCustomer">-</strong></div>
+            <div class="di"><span>Phone / Email</span><strong id="dContact">-</strong></div>
+            <div class="di"><span>Pickup</span><strong id="dPickup">-</strong></div>
+            <div class="di"><span>Destination</span><strong id="dDropoff">-</strong></div>
+            <div class="di"><span>Service / Parcel</span><strong id="dService">-</strong></div>
+            <div class="di"><span>Distance</span><strong id="dDistance">-</strong></div>
+            <div class="di"><span>Payment</span><strong id="dPayment">-</strong></div>
+            <div class="di"><span>Created</span><strong id="dCreated">-</strong></div>
+          </div>
+
+          <div class="dsection">
+            <h4>Courier &amp; fulfilment assignment</h4>
+            <div class="muted" id="dFulfilSummary" style="margin-bottom:10px"></div>
+
+            <div class="subbox">
+              <h5>1. DeliverySPEED partner network (portal offers)</h5>
+              <div class="field" style="margin-bottom:8px"><label for="asgPartnerSel">Assign to</label><select id="asgPartnerSel"></select></div>
+              <div class="muted" id="asgEstInfo" style="margin-bottom:8px"></div>
+              <div class="row" style="margin-bottom:8px">
+                <div class="field"><label for="asgIntPayout">Partner payout (<span data-cur-code>ZAR</span>)</label><input id="asgIntPayout" type="number" min="0" step="0.01" placeholder="Auto payout"></div>
+                <div class="field"><label for="asgIntNote">Internal instruction note</label><input id="asgIntNote" placeholder="e.g. Fragile, call on arrival"></div>
+              </div>
+              <div class="field" style="margin-bottom:8px"><label for="asgIntCustNote">Customer tracking note (optional)</label><input id="asgIntCustNote" placeholder="e.g. Driver assigned and preparing for collection"></div>
+              <button class="btn btn-orange btn-sm" id="assignInternalBtn" type="button">Offer to partner</button>
+              <div id="asgIntResult" style="margin-top:8px"></div>
+            </div>
+
+            <div class="subbox">
+              <h5>2. External courier (Droppa, Bob Go, Picup, WumDrop)</h5>
+              <div class="row" style="margin-bottom:8px">
+                <div class="field"><label for="asgExtProvider">Provider</label>
+                  <select id="asgExtProvider">
+                    <option value="droppa">Droppa (approach first)</option>
+                    <option value="bobgo">Bob Go (approach first)</option>
+                    <option value="picup">Picup</option>
+                    <option value="wumdrop">WumDrop</option>
+                  </select>
+                </div>
+                <div class="field"><label for="asgExtMode">Dispatch mode</label>
+                  <select id="asgExtMode">
+                    <option value="manual">Manual / coordinated (default)</option>
+                    <option value="api">Book via Live API (gated)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:6px"><span class="pill pending" id="asgExtApiPill">API locked</span></div>
+              <div class="muted" id="asgExtHint" style="margin-bottom:8px"></div>
+
+              <div id="poOptFields" style="margin-bottom:8px"></div>
+              <div class="row" style="margin-bottom:8px">
+                <div class="field"><label for="asgExtContact">Recipient contact name</label><input id="asgExtContact" placeholder="Recipient name"></div>
+                <div class="field"><label for="asgExtPhone">Recipient phone</label><input id="asgExtPhone" placeholder="082..."></div>
+              </div>
+              <div class="field" style="margin-bottom:8px"><label for="asgExtDropInstr">Drop-off instructions (for courier API)</label><input id="asgExtDropInstr" placeholder="e.g. Leave at reception"></div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+                <button class="btn btn-outline btn-sm" id="getRateBtn" type="button">Get provider quote / rates</button>
+                <span class="muted">Quotes require API keys (sandbox allowed; live mode also needs commercial approval).</span>
+              </div>
+              <div id="rateQuoteResult" style="margin-bottom:8px"></div>
+
+              <div class="row" style="margin-bottom:8px">
+                <div class="field"><label for="asgExtWaybill">Waybill / external tracking ref</label><input id="asgExtWaybill" placeholder="Paste waybill after manual booking"></div>
+                <div class="field"><label for="asgExtCost">Courier cost / partner_payout (<span data-cur-code>ZAR</span>)</label><input id="asgExtCost" type="number" min="0" step="0.01" placeholder="Our cost from courier"></div>
+              </div>
+              <div class="row" style="margin-bottom:8px">
+                <div class="field"><label for="asgExtNote">Dispatch note (internal)</label><input id="asgExtNote" placeholder="Reference used at provider, agent name..."></div>
+                <div class="field"><label for="asgExtNotifyPhone">WhatsApp booking to phone (manual)</label><input id="asgExtNotifyPhone" placeholder="Optional courier/branch phone"></div>
+              </div>
+              <div class="field" style="margin-bottom:8px"><label for="asgExtCustNote">Customer tracking note (optional)</label><input id="asgExtCustNote" placeholder="e.g. Handed to courier partner"></div>
+              <button class="btn btn-orange btn-sm" id="assignExtBtn" type="button">Create manual courier dispatch</button>
+              <div id="extAssignResult" style="margin-top:8px"></div>
+            </div>
+
+            <div class="subbox" style="background:#fff">
+              <h5>Dispatch history for this order</h5>
+              <div class="muted" style="margin-bottom:8px">Saving a dispatch updates the customer order forward-only (never regresses status).</div>
+              <div id="dDispatches"><div class="muted">No dispatches yet.</div></div>
+            </div>
+          </div>
+
+          <div class="dsection">
+            <h4>Tracking &amp; map (visible to customer)</h4>
+            <div class="row" style="margin-bottom:10px">
+              <div class="field"><label for="dStatus">Order status</label>
+                <select id="dStatus">
+                  <option value="quoted">Quoted</option><option value="confirmed">Confirmed</option><option value="collected">Collected</option>
+                  <option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="field"><label for="dPaymentStatus">Payment status</label>
+                <select id="dPaymentStatus"><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="paid">Paid</option><option value="failed">Failed</option></select>
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <div class="field"><label for="dDriver">Driver name</label><input id="dDriver" placeholder="Driver name"></div>
+              <div class="field"><label for="dDriverPhone">Driver phone</label><input id="dDriverPhone" placeholder="+27..."></div>
+            </div>
+
+            <label style="display:block;font-size:11px;font-weight:800;color:#435365;margin-bottom:6px">Live parcel location on map</label>
+            <div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+              <div class="field" style="min-width:0"><input id="dGeoSearch" placeholder="Type an address or place (e.g. Sandton, Johannesburg)"></div>
+              <button class="btn btn-outline btn-sm" id="dGeoFind" type="button" style="white-space:nowrap">Find on map</button>
+            </div>
+            <div class="map-box">
+              <div id="adminMap"></div>
+              <div class="map-hint">Click anywhere on the map to drop/move the parcel pin. The address is filled automatically.</div>
+            </div>
+            <div id="dGeoMsg" class="status-msg"></div>
+            <div class="field" style="margin-bottom:10px"><label for="dLocation">Live parcel address (customer-visible)</label><input id="dLocation" placeholder="e.g. In transit - Johannesburg depot"></div>
+            <div class="row" style="margin-bottom:10px">
+              <div class="field"><label for="dLat">Latitude</label><input id="dLat" placeholder="e.g. -26.2041"></div>
+              <div class="field"><label for="dLng">Longitude</label><input id="dLng" placeholder="e.g. 28.0473"></div>
+            </div>
+            <div class="field" style="margin-bottom:10px"><label for="dNote">Tracking note (customer-visible)</label><textarea id="dNote" placeholder="Update for the customer..."></textarea></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-orange btn-sm" id="saveTrackingBtn" type="button">Save &amp; update tracking</button>
+              <span id="saveMsg" class="status-msg"></span>
+            </div>
+          </div>
+
+          <div class="dsection">
+            <h4>Payments (Paystack <span data-cur-code>ZAR</span>)</h4>
+            <div id="dPayments" class="muted">No payment records yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="bar">
+        <div>
+          <h3 style="margin:0;font-size:18px">Pricing configuration (hybrid, <span data-cur-code>ZAR</span>)</h3>
+          <p class="muted" style="margin:6px 0 0">Live rates come from <code>supabase/functions/_shared/pricing.ts</code> (redeploy to apply). You can save a DB override copy here for reference/workflow.</p>
+        </div>
+        <div class="bar-left">
+          <button class="btn btn-outline btn-sm" id="loadPricingBtn" type="button">Reload pricing</button>
+          <button class="btn btn-orange btn-sm" id="savePricingBtn" type="button">Save pricing copy</button>
+        </div>
+      </div>
+      <textarea id="pricingJson" class="mono" style="width:100%;min-height:220px;border:1px solid #dce4eb;border-radius:12px;padding:12px;font-size:12px;line-height:1.5"></textarea>
+      <div id="pricingMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-partners">
+    <div class="acard">
+      <div class="bar">
+        <div>
+          <h3 style="margin:0;font-size:18px">Partner network (drivers, vehicle owners, courier companies)</h3>
+          <p class="muted" style="margin:6px 0 0">Approve applications, share their Partner Code + PIN privately, adjust payout rates and bank details. Partners use <a class="link-btn" href="/partner.html" target="_blank">/partner.html</a> — never share this admin panel with them.</p>
+        </div>
+        <div class="bar-left">
+          <button class="btn btn-outline btn-sm" id="refreshPartnersBtn" type="button">Refresh partners</button>
+          <button class="btn btn-orange btn-sm" id="toggleAddPartnerBtn" type="button">+ Add partner manually</button>
+        </div>
+      </div>
+
+      <div class="subbox" id="addPartnerBox" style="display:none">
+        <h5>New partner (manual onboarding)</h5>
+        <form id="addPartnerForm">
+          <div class="pgrid3">
+            <div class="field"><label for="npType">Partner type</label><select id="npType"><option value="driver">Driver</option><option value="vehicle_owner">Vehicle Owner</option><option value="courier_company">Courier Company</option></select></div>
+            <div class="field"><label for="npStatus">Initial status</label><select id="npStatus"><option value="approved">Approved</option><option value="pending">Pending</option></select></div>
+            <div class="field"><label for="npContact">Contact name *</label><input id="npContact" required></div>
+            <div class="field"><label for="npPhone">Phone *</label><input id="npPhone" required placeholder="082..."></div>
+            <div class="field"><label for="npEmail">Email</label><input id="npEmail" type="email"></div>
+            <div class="field"><label for="npCompany">Company / fleet name</label><input id="npCompany"></div>
+            <div class="field"><label for="npVehicle">Vehicle type</label><input id="npVehicle" placeholder="Motorbike / Car / Van"></div>
+            <div class="field"><label for="npAreas">Service areas</label><input id="npAreas" placeholder="Suburbs / zones"></div>
+            <div class="field"><label for="npPin">PIN (blank = auto)</label><input id="npPin" placeholder="Auto 4-digit"></div>
+            <div class="field"><label for="npBase">Base rate (<span data-cur-sym>R</span>)</label><input id="npBase" type="number" value="40" min="0" step="0.01"></div>
+            <div class="field"><label for="npPerKm">Per km rate (<span data-cur-sym>R</span>)</label><input id="npPerKm" type="number" value="7" min="0" step="0.01"></div>
+            <div class="field"><label for="npMin">Min payout (<span data-cur-sym>R</span>)</label><input id="npMin" type="number" value="80" min="0" step="0.01"></div>
+            <div class="field"><label for="npBankName">Bank name</label><input id="npBankName"></div>
+            <div class="field"><label for="npBankAcc">Account number</label><input id="npBankAcc"></div>
+            <div class="field"><label for="npBankBranch">Branch code</label><input id="npBankBranch"></div>
+          </div>
+          <div style="margin-top:10px"><button class="btn btn-orange btn-sm" type="submit">Create partner</button></div>
+          <div id="npResult" style="margin-top:8px"></div>
+        </form>
+      </div>
+
+      <div class="bar">
+        <div class="bar-left" id="partnerCountPills"></div>
+        <div class="bar-left">
+          <input id="pSearchInput" placeholder="Search code, name, phone..." style="border:1px solid #dce4eb;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px">
+          <select id="pStatusFilter" style="border:1px solid #dce4eb;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px">
+            <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="suspended">Suspended</option><option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <div id="partnersList"><div class="muted">Loading partners...</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-providers">
+    <div class="acard" style="border-color:#c9dcff;background:linear-gradient(180deg,#f8fbff,#fff)">
+      <div class="bar">
+        <div>
+          <h3 style="margin:0;font-size:18px">Paystack payments (<span data-cur-code>ZAR</span>)</h3>
+          <p class="muted" style="margin:6px 0 0">Customers pay DeliverySPEED directly via Paystack (<span data-cur-channels>Card (Visa / Mastercard), Instant EFT, Apple Pay, Google Pay, Capitec Pay</span> — subject to channels enabled in your Paystack account). Server verifies amount (<span data-cur-code>ZAR</span> cents/subunits) and status.</p>
+        </div>
+        <span class="pill pending" id="psConfiguredPill">Checking...</span>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <div class="field"><label for="psWebhookUrl">Paystack Webhook URL (add in Paystack Dashboard → Settings → API Keys &amp; Webhooks)</label><input id="psWebhookUrl" class="mono" readonly></div>
+        <div style="flex:0 0 auto"><button class="btn btn-outline btn-sm" id="copyPsWebhook" type="button">Copy webhook URL</button></div>
+      </div>
+      <div class="muted">
+        To activate live payments: set <code>PAYSTACK_SECRET_KEY</code> (starts with <code>sk_live_</code> or <code>sk_test_</code> for test) in Supabase Edge Function secrets — e.g. <code>supabase secrets set PAYSTACK_SECRET_KEY=sk_... --project-ref mnmnsrzebufydycdbvjj</code> — and enable <span data-cur-code>ZAR</span> payment channels in your Paystack dashboard. The same secret key signs <code>x-paystack-signature</code> for <code>charge.success</code>. Currency is set by the <code>PAYSTACK_CURRENCY</code> secret (active now: <strong><span data-cur-code>ZAR</span></strong>; default and production currency is <code>ZAR</code>). Never paste secret keys into this browser page.
+      </div>
+    </div>
+
+    <div class="acard">
+      <div class="bar">
+        <div>
+          <h3 style="margin:0;font-size:18px">External courier providers (3PL fulfilment)</h3>
+          <p class="muted" style="margin:4px 0 0">Approach order: <strong>Droppa &amp; Bob Go first</strong> (same-day network + courier aggregation with instant sandbox testing), then <strong>Picup</strong> (API approval required), and <strong>WumDrop</strong> (public API + partner driver network).</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="refreshProvidersBtn" type="button">Refresh providers</button>
+      </div>
+      <div class="subbox" style="background:#fff8e8;border-color:#ffe1a8;color:#7a5000;font-size:12px;line-height:1.5">
+        <strong>Manual vs Live API dispatch:</strong> Manual/coordinated dispatch works now with no keys — book in the provider's business dashboard, record our courier cost and waybill, and update tracking here. Live API booking requires ALL THREE: <strong>(1) Supabase API secrets set</strong> (keys_configured), <strong>(2) Commercial / 3PL resale approved</strong> checkbox ON, and <strong>(3) Provider enabled</strong> checkbox ON. Confirm branded-resale permission in writing with each courier before ticking commercial approval.
+      </div>
+      <div id="providersList"><div class="muted">Loading providers...</div></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-payouts">
+    <div class="acard">
+      <div class="bar">
+        <div>
+          <h3 style="margin:0;font-size:18px">Payouts, margins &amp; per-partner balances</h3>
+          <p class="muted" style="margin:6px 0 0">Customer revenue is kept separate from partner payouts. Margin = customer price (quotes.total) minus courier/partner cost (partner_payout).</p>
+        </div>
+        <div class="bar-left">
+          <button class="btn btn-outline btn-sm" id="refreshPayoutsBtn" type="button">Refresh payouts</button>
+          <button class="btn btn-orange btn-sm" id="exportPayoutsBtn" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="po-grid" id="poSummaryGrid"></div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Partner</th><th>Rates (base/km/min)</th><th>Offered</th><th>Active</th><th>Delivered</th><th>Owed (delivered)</th><th>Committed (active)</th><th>Paid out</th><th>Bank details</th></tr></thead>
+          <tbody id="poPartnersBody"><tr><td colspan="9" class="muted">Loading payouts...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="/src/admin-live.js"></script>
+</body>
+</html>

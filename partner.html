@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b2b">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Partner Portal — DeliverySPEED Logistics</title>
+<link rel="stylesheet" href="/src/styles.css">
+<style>
+  body{background:#f3f6fa;color:#172536}
+  .pp-top{background:#071b2b;color:#fff;padding:16px 18px}
+  .pp-top-in{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .pp-brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+  .pp-brand span.mk{width:34px;height:34px;border-radius:10px;background:#ff642d;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+  .pp-brand small{display:block;font-size:10px;letter-spacing:1.4px;color:#aebdca;font-weight:700}
+  .pp-top-links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pp-top-links a{color:#dbe7f1;font-size:12px;font-weight:700;text-decoration:none;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:9px}
+  .pp-wrap{max-width:1120px;margin:22px auto;padding:0 18px}
+  .pp-card{background:#fff;border:1px solid #e5ebf1;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(12,43,67,.06);margin-bottom:16px}
+  .pp-card h2,.pp-card h3{margin:0 0 6px;color:#071b2b}
+  .pp-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .pp-tab-btn{padding:10px 18px;border-radius:10px;border:1px solid #dce4eb;background:#f7fafc;font:inherit;font-weight:800;font-size:13px;cursor:pointer;color:#435365}
+  .pp-tab-btn.active{background:#071b2b;color:#fff;border-color:#071b2b}
+  .pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .pp-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .pp-field label{display:block;font-size:11px;font-weight:800;color:#435365;margin-bottom:5px}
+  .pp-field input,.pp-field select,.pp-field textarea{width:100%;border:1px solid #d4dee8;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;background:#fff;color:#172536;box-sizing:border-box}
+  .pp-field textarea{min-height:72px;resize:vertical}
+  .pp-check{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#435365;padding-top:22px}
+  .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:#071b2b;color:#fff}
+  .pp-btn.orange{background:#ff642d}
+  .pp-btn.orange:hover{background:#f34f20}
+  .pp-btn.outline{background:#fff;color:#071b2b;border:1px solid #cfdbe6}
+  .pp-btn.green{background:#176b42}
+  .pp-btn.sm{padding:7px 12px;font-size:12px;border-radius:8px}
+  .pp-btn:disabled{opacity:.55;cursor:not-allowed}
+  .muted{color:#687789;font-size:12px}
+  .err{color:#b33a2b;font-size:12px;margin-top:8px}
+  .ok{color:#176b42;font-size:12px;margin-top:8px}
+  .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:#eef3f7;color:#34465a;text-transform:capitalize}
+  .pill.approved,.pill.delivered,.pill.paid{background:#eaf9f1;color:#176b42}
+  .pill.pending,.pill.offered{background:#fff8e8;color:#8a5b00}
+  .pill.open{background:#eef5ff;color:#144b96}
+  .pill.suspended,.pill.rejected,.pill.cancelled,.pill.declined{background:#fdeeee;color:#b33a2b}
+  .pill.accepted,.pill.collected,.pill.in_transit{background:#eaf7ff;color:#0b6b8f}
+  .pp-banner{padding:13px 15px;border-radius:12px;font-size:13px;margin-bottom:14px;line-height:1.5}
+  .pp-banner.warn{background:#fff8e8;border:1px solid #ffe1a8;color:#7a5000}
+  .pp-banner.bad{background:#fdeeee;border:1px solid #f5c2bd;color:#9c2c20}
+  .pp-banner.ok{background:#eaf9f1;border:1px solid #b8ebce;color:#176b42}
+  .pp-banner.info{background:#eef5ff;border:1px solid #c9dcff;color:#144b96}
+  .pp-metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+  .pp-metric{background:#fff;border:1px solid #e5ebf1;border-radius:14px;padding:14px}
+  .pp-metric span{display:block;font-size:10px;font-weight:800;color:#687789;text-transform:uppercase;letter-spacing:.4px}
+  .pp-metric strong{display:block;font-size:23px;color:#071b2b;margin-top:5px}
+  .pp-creds{background:#f2fbf6;border:1px dashed #176b42;border-radius:14px;padding:16px;margin-top:16px}
+  .pp-creds-vals{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0}
+  .pp-cred-item{background:#fff;border:1px solid #cde9d8;border-radius:10px;padding:10px 14px}
+  .pp-cred-item span{display:block;font-size:10px;font-weight:800;color:#687789;text-transform:uppercase}
+  .pp-cred-item strong{font-size:22px;font-family:Consolas,monospace;color:#071b2b;letter-spacing:1px}
+  .job-card{border:1px solid #e5ebf1;border-radius:14px;padding:15px;margin-bottom:12px;background:#fff}
+  .job-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:8px}
+  .job-ref{font-size:15px;font-weight:800;color:#071b2b}
+  .job-route{display:grid;gap:4px;font-size:13px;margin:8px 0;color:#172536}
+  .job-meta{font-size:12px;color:#687789;margin:4px 0}
+  .job-payout{font-size:20px;font-weight:900;color:#176b42;white-space:nowrap}
+  .job-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .pp-loc{background:#f8fafc;border:1px solid #e8eef4;border-radius:11px;padding:11px;margin-top:11px}
+  .bar-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #pToast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#071b2b;color:#fff;padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:1000;display:none}
+  .mono{font-family:Consolas,monospace}
+  @media(max-width:860px){.pp-metrics{grid-template-columns:repeat(2,1fr)}.pp-grid3{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.pp-grid,.pp-grid3{grid-template-columns:1fr}.pp-card{padding:15px}}
+</style>
+</head>
+<body>
+<header class="pp-top">
+  <div class="pp-top-in">
+    <a class="pp-brand" href="/"><span class="mk">D</span><span>DeliverySPEED<small>PARTNER PORTAL</small></span></a>
+    <div class="pp-top-links">
+      <span id="pTopStatus" class="muted" style="color:#bfd0dc">Courier &amp; fleet network</span>
+      <a href="/">Customer website</a>
+      <button class="pp-btn sm outline" id="pSignOutBtn" type="button" style="display:none">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="pp-wrap">
+  <div id="pAuthWrap">
+    <div class="pp-card" style="max-width:860px;margin:0 auto 16px">
+      <span class="eyebrow" style="color:#ff642d">Earn with DeliverySPEED</span>
+      <h2 style="margin-top:6px">Drive, deliver or partner your fleet</h2>
+      <p class="muted">Join our driver, vehicle-owner and courier-company network. DeliverySPEED handles customer pricing and payment — you earn a clear delivery payout per completed job.</p>
+      <div class="pp-tabs">
+        <button class="pp-tab-btn active" id="pTabLogin" type="button">Log in with Partner Code</button>
+        <button class="pp-tab-btn" id="pTabApply" type="button">Apply to become a partner</button>
+      </div>
+
+      <form id="pLoginForm">
+        <div class="pp-grid">
+          <div class="pp-field"><label for="lgCode">Partner Code *</label><input id="lgCode" placeholder="e.g. DSP123456" autocomplete="username" required></div>
+          <div class="pp-field"><label for="lgPin">Access PIN *</label><input id="lgPin" type="password" inputmode="numeric" placeholder="4-digit PIN" autocomplete="current-password" required></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="pp-btn orange" id="lgSubmitBtn" type="submit">Log in to Partner Portal</button>
+          <span class="muted">Only approved partners can accept and update jobs.</span>
+        </div>
+        <div id="pLoginMsg"></div>
+      </form>
+
+      <form id="pApplyForm" style="display:none">
+        <div class="pp-grid">
+          <div class="pp-field"><label for="apType">Partner type *</label>
+            <select id="apType" required>
+              <option value="driver">Driver (deliver with a bike/car/van)</option>
+              <option value="vehicle_owner">Vehicle Owner / Fleet (put vehicles &amp; drivers to work)</option>
+              <option value="courier_company">Courier Company (B2B fulfilment partner)</option>
+            </select>
+          </div>
+          <div class="pp-field"><label for="apContactName" id="apContactLabel">Contact full name *</label><input id="apContactName" placeholder="Full name" required></div>
+          <div class="pp-field"><label for="apPhone">Phone / WhatsApp *</label><input id="apPhone" type="tel" placeholder="e.g. 0821234567 or +27..." required></div>
+          <div class="pp-field"><label for="apEmail">Email</label><input id="apEmail" type="email" placeholder="you@example.com"></div>
+          <div class="pp-field"><label for="apCompany" id="apCompanyLabel">Company / trading name (optional)</label><input id="apCompany" placeholder="Business or trading name"></div>
+          <div class="pp-field"><label for="apIdNumber" id="apIdLabel">SA ID / Passport / Company reg no.</label><input id="apIdNumber" placeholder="Optional verification number"></div>
+          <div class="pp-field"><label for="apVehicleType">Main vehicle type</label>
+            <select id="apVehicleType"><option value="Motorbike">Motorbike</option><option value="Bicycle">Bicycle</option><option value="Car / Bakkie">Car / Bakkie</option><option value="Van / Truck">Van / Truck</option><option value="Mini truck / Panel van">Mini truck / Panel van</option></select>
+          </div>
+          <div class="pp-field"><label for="apVehicleReg">Vehicle registration</label><input id="apVehicleReg" placeholder="e.g. ABC 123 GP"></div>
+          <div class="pp-field"><label for="apAreas">Service areas / suburbs covered</label><input id="apAreas" placeholder="e.g. Sandton, Midrand, Fourways"></div>
+          <label class="pp-check"><input type="checkbox" id="apOwnsVehicle" checked style="width:auto"> I own / have access to the vehicle(s)</label>
+        </div>
+
+        <h3 style="margin-top:18px;font-size:15px">Payout bank details <span class="muted" style="font-weight:400">(for paying your delivery fees)</span></h3>
+        <div class="pp-grid">
+          <div class="pp-field"><label for="apAccountHolder">Account holder</label><input id="apAccountHolder" placeholder="Bank account name"></div>
+          <div class="pp-field"><label for="apBankName">Bank name</label><input id="apBankName" placeholder="e.g. FNB, Capitec, Standard Bank, Absa, Nedbank"></div>
+          <div class="pp-field"><label for="apBankAccount">Account number</label><input id="apBankAccount" inputmode="numeric" placeholder="Account number"></div>
+          <div class="pp-field"><label for="apBankBranch" id="apBankBranchLabel">Branch code</label><input id="apBankBranch" inputmode="numeric" placeholder="Branch code"></div>
+        </div>
+        <div class="pp-field" style="margin-top:12px"><label for="apNotes">Notes / fleet size / availability</label><textarea id="apNotes" placeholder="Tell us about your experience, number of vehicles, or operating hours..."></textarea></div>
+        <div style="margin-top:14px">
+          <button class="pp-btn orange" id="apSubmitBtn" type="submit">Submit partner application</button>
+          <p class="muted" style="margin:8px 0 0">Applications start as <strong>pending</strong> and are reviewed by the DeliverySPEED admin team. You will receive your Partner Code &amp; PIN instantly.</p>
+        </div>
+        <div id="pApplyMsg"></div>
+      </form>
+
+      <div class="pp-creds" id="pCredsBox" style="display:none">
+        <strong style="color:#176b42">Save your Partner Code &amp; PIN now</strong>
+        <p class="muted" style="margin:4px 0 0">Use both to log in anytime. Never share your PIN publicly.</p>
+        <div class="pp-creds-vals">
+          <div class="pp-cred-item"><span>Partner Code</span><strong id="pNewCode">-</strong></div>
+          <div class="pp-cred-item"><span>Access PIN</span><strong id="pNewPin">-</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="pp-btn sm outline" id="copyPCBoth" type="button">Copy code &amp; PIN</button>
+          <button class="pp-btn sm orange" id="useNewCredsBtn" type="button">Log in with these details →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pDash" style="display:none">
+    <div id="pBanner"></div>
+
+    <div class="bar-row">
+      <div>
+        <h2 style="margin:0" id="pDashTitle">Partner dashboard</h2>
+        <div class="muted" id="pDashSub"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="pLastSync" class="muted"></span>
+        <button class="pp-btn sm outline" id="pRefreshBtn" type="button">Refresh jobs</button>
+      </div>
+    </div>
+
+    <div class="pp-metrics">
+      <div class="pp-metric"><span>Owed (delivered)</span><strong id="pmOwed">R0.00</strong></div>
+      <div class="pp-metric"><span>Committed (active)</span><strong id="pmActivePay">R0.00</strong></div>
+      <div class="pp-metric"><span>Paid out to me</span><strong id="pmPaidOut">R0.00</strong></div>
+      <div class="pp-metric"><span>Delivered jobs</span><strong id="pmDelivered">0</strong></div>
+      <div class="pp-metric"><span>Active jobs</span><strong id="pmActiveJobs">0</strong></div>
+    </div>
+
+    <div id="pOpenWrap" class="pp-card">
+      <div class="bar-row">
+        <div><h3>Open network jobs</h3><div class="muted">Jobs broadcast to all approved partners — first to accept gets the job.</div></div>
+        <span class="pill open" id="pOpenCount">0 open</span>
+      </div>
+      <div id="pOpenList"><div class="muted">No open jobs right now.</div></div>
+    </div>
+
+    <div class="pp-card">
+      <div class="bar-row">
+        <div><h3>My jobs</h3><div class="muted">Jobs offered to you or claimed by you. Update status as you complete each step.</div></div>
+        <select id="pJobFilter" class="pp-field" style="border:1px solid #d4dee8;border-radius:9px;padding:8px 10px;font:inherit;font-size:12px">
+          <option value="active">Active &amp; offered</option>
+          <option value="all">All jobs</option>
+          <option value="delivered">Delivered</option>
+        </select>
+      </div>
+      <div id="pJobsList"><div class="muted">No assigned jobs yet.</div></div>
+    </div>
+  </div>
+</main>
+
+<div id="pToast" role="status"></div>
+<script type="module" src="/src/partner.js"></script>
+</body>
+</html>
