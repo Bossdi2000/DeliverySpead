@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Book a local or international delivery with DeliverySPEED. See your price before you pay and get a tracking reference.">
+<script>(function(){try{var t=localStorage.getItem("ds_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').setAttribute("content",t==="dark"?"#071b2b":"#f4f8fc")}catch(e){}})();</script>
+<title>Book a delivery | DeliverySPEED Logistics</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<div class="app-shell">
+<div class="topbar"><span>Local &amp; international shipping</span><span>Book online in a few minutes</span><span>Mon–Sat · Customer support</span></div>
+<header class="navbar">
+  <a class="brand" href="/"><span class="brand-mark">D</span><span>DeliverySPEED<small>LOGISTICS & CARGO</small></span></a>
+  <nav class="navlinks" id="navlinks"><a href="/">Home</a><a href="/#services">Our Services</a><a href="/booking.html">Book a Delivery</a><a href="/tracking.html">Track Parcel</a><a href="/#about">About Us</a><a href="/partner.html">Partner Portal</a><a href="/#contact">Contact</a></nav>
+  <div class="nav-actions"><button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Toggle dark/light mode"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><a class="btn btn-orange btn-mature" href="/tracking.html">Track parcel →</a><button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button></div>
+</header>
+<main>
+<section class="page-head"><span class="eyebrow">New booking</span><h1>Book a delivery</h1><p>Four short steps: your details, the route, what you're sending, then check the price. Fields marked * are required.</p></section>
+<div class="booking-wrap" id="booking"><div class="booking-layout"><div class="booking-copy" data-reveal>
+  <span class="eyebrow">Before you start</span><h2>What you'll need</h2>
+  <p>Have the pickup and delivery addresses ready, plus a phone number and email for your booking and receipt.</p>
+  <ul class="checklist"><li>Road distance worked out automatically</li><li>Full price breakdown before you confirm</li><li>Online payment through Paystack</li><li>Tracking reference as soon as you confirm</li></ul>
+  <div class="quote-note"><strong>How we price it</strong><span>Base fee + distance + parcel, vehicle and speed options. You see every line before you confirm or pay.</span></div>
+  <a class="more" href="/tracking.html" style="display:inline-block;margin-top:16px">Already booked? Track your parcel →</a>
+</div>
+<div class="glass panel" data-reveal>
+  <div class="flow-progress" role="list" aria-label="Booking steps">
+    <button class="flow-dot current" type="button" data-step-dot="1" aria-current="step"><span>1</span><small>Your details</small></button>
+    <button class="flow-dot" type="button" data-step-dot="2"><span>2</span><small>Route</small></button>
+    <button class="flow-dot" type="button" data-step-dot="3"><span>3</span><small>Parcel</small></button>
+    <button class="flow-dot" type="button" data-step-dot="4"><span>4</span><small>Review</small></button>
+  </div>
+  <h3 class="flow-title" id="flowTitle">Who's sending this?</h3>
+  <p class="sub" id="flowSub">We'll use these details for your booking and your payment receipt.</p>
+  <form id="bookingForm" novalidate>
+    <div class="flow-step" data-step="1">
+      <div class="form-grid">
+        <div class="field"><label for="sender">Sender full name *</label><input id="sender" required placeholder="Your full name" autocomplete="name"></div>
+        <div class="field"><label for="phone">Phone / WhatsApp *</label><input id="phone" required type="tel" placeholder="+27..." autocomplete="tel"></div>
+        <div class="field full"><label for="email">Email address *</label><input id="email" required type="email" placeholder="you@example.com" autocomplete="email"></div>
+      </div>
+    </div>
+    <div class="flow-step" data-step="2" hidden>
+      <div class="form-grid">
+        <div class="field full"><label for="service">Shipping service *</label><select id="service" required>
+          <option value="">Select service</option>
+          <option value="Local Delivery">Local Delivery</option>
+          <option value="Same-Day Express">Same-Day Express</option>
+          <option value="Business Delivery">Business Delivery</option>
+          <option value="International Shipping">International Shipping</option>
+          <option value="Air Freight">Air Freight</option>
+          <option value="Cargo Solutions">Cargo Solutions</option>
+        </select></div>
+        <div class="field full"><label for="from">Pickup location *</label><input id="from" required placeholder="e.g. Benoni, Gauteng" autocomplete="off"></div>
+        <div class="field full"><label for="to">Delivery destination *</label><input id="to" required placeholder="e.g. Sandton, Johannesburg" autocomplete="off"></div>
+        <div class="field"><label for="distanceManual">Distance (km) <span class="muted">(optional)</span></label><input id="distanceManual" type="number" min="0" step="0.1" placeholder="Worked out automatically" inputmode="decimal"></div>
+        <div class="field"><label for="extraStops">Extra stops</label><input id="extraStops" type="number" min="0" max="10" value="0" inputmode="numeric"></div>
+      </div>
+    </div>
+    <div class="flow-step" data-step="3" hidden>
+      <div class="form-grid">
+        <div class="field"><label for="parcel">Parcel type *</label><select id="parcel" required>
+          <option value="">Select parcel type</option>
+          <option value="Documents">Documents</option>
+          <option value="Small parcel">Small parcel</option>
+          <option value="Box / package">Box / package</option>
+          <option value="Large parcel">Large parcel</option>
+          <option value="Commercial cargo">Commercial cargo</option>
+          <option value="Other">Other</option>
+        </select></div>
+        <div class="field"><label for="vehicle">Delivery vehicle</label><select id="vehicle">
+          <option value="Motorbike">Motorbike</option>
+          <option value="Car / Bakkie">Car / Bakkie</option>
+          <option value="Van / Truck">Van / Truck</option>
+        </select></div>
+        <div class="field"><label for="speed">Delivery option</label><select id="speed">
+          <option value="Standard">Standard delivery</option>
+          <option value="Same-Day Express">Same-Day Express</option>
+          <option value="Economy (2-3 days)">Economy (2-3 days)</option>
+        </select></div>
+        <div class="field"><label for="weight">Approximate weight</label><input id="weight" placeholder="e.g. 5 kg"></div>
+        <div class="field full"><label for="notes">Anything else we should know</label><textarea id="notes" placeholder="Parcel dimensions, preferred collection date, gate or access instructions..."></textarea></div>
+      </div>
+    </div>
+    <div class="flow-step" data-step="4" hidden>
+      <div class="review-list" id="reviewSummary"></div>
+      <div class="quote-actions">
+        <button class="btn btn-outline btn-mature" type="button" id="calcQuoteBtn">Calculate price</button>
+        <button class="btn btn-orange btn-mature" type="submit" id="bookPayBtn">Get quote &amp; proceed</button>
+      </div>
+    </div>
+    <div class="flow-actions">
+      <button class="btn btn-outline btn-mature" type="button" data-flow-back hidden>← Back</button>
+      <button class="btn btn-orange btn-mature" type="button" data-flow-next>Continue →</button>
+      <p class="notice flow-error" id="flowError" role="alert" hidden></p>
+    </div>
+    <p class="notice" id="quoteNotice">Distance is worked out automatically from the road route. If the quote service is unreachable, you can enter the distance yourself for an estimate.</p>
+    <div class="success" id="bookingSuccess" role="status"></div>
+    <div class="quote-result" id="quoteResult" aria-live="polite">
+      <div class="quote-result-head"><div><span class="eyebrow">Your quotation</span><h4 id="quoteRefLabel">DeliverySPEED Quote</h4></div><div class="quote-total-wrap"><span>Total to pay</span><strong id="quoteTotal">R0.00</strong></div></div>
+      <div class="quote-meta" id="quoteMeta"></div>
+      <div class="quote-breakdown" id="quoteBreakdown"></div>
+      <div class="quote-pay">
+        <button class="btn btn-orange btn-mature" type="button" id="confirmBookingBtn" disabled>Confirm booking</button>
+        <p class="notice small">Confirm your booking to get your tracking ID, then pay online in <span data-cur-full>South African Rand</span> (<span data-cur-code>ZAR</span>) via Paystack.</p>
+      </div>
+    </div>
+    <div class="paystack-card" id="paystackBox" style="display:none">
+      <div class="paystack-head">
+        <div><span class="paystack-tag">PAYSTACK SECURE CHECKOUT</span><h4>Pay for your delivery</h4></div>
+        <strong id="psAmount">R0.00</strong>
+      </div>
+      <p class="pay-methods">Pay in <span data-cur-code>ZAR</span> (<span data-cur-sym>R</span>) right here on this page through Paystack. Choose your method inside the secure checkout window.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 12px">
+        <div class="pay-method-card"><strong id="psM1Title">Card payment</strong><div class="muted" style="font-size:12px" id="psM1Desc">Visa / Mastercard</div></div>
+        <div class="pay-method-card"><strong id="psM2Title">Bank Transfer</strong><div class="muted" style="font-size:12px" id="psM2Desc">Instant EFT / bank transfer account details</div></div>
+        <div class="pay-method-card"><strong id="psM3Title">More options</strong><div class="muted" style="font-size:12px" id="psM3Desc">Apple Pay, Google Pay, Capitec Pay</div></div>
+      </div>
+      <div class="paystack-row">
+        <label for="psEmail">Receipt email</label>
+        <input type="email" id="psEmail" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <button class="btn btn-orange btn-mature" type="button" id="payNowBtn">Pay securely with Paystack</button>
+      <p class="notice small" id="payNotice" aria-live="polite">The Paystack checkout opens on this page. We verify your payment on our server before marking your booking paid.</p>
+      <div class="pay-callback-banner" id="payCallbackBanner" role="status" style="display:none"></div>
+    </div>
+  </form>
+</div></div></section>
+</main>
+<footer><div class="footer-grid"><div><a class="brand" href="/" style="color:#fff"><span class="brand-mark">D</span><span>DeliverySPEED<small style="color:#aebdca">LOGISTICS & CARGO</small></span></a><p>Local and cross-border parcel delivery. Contact us to confirm service coverage, rates and shipping arrangements for your route.</p></div><div><h4>Quick links</h4><div class="footer-links"><a href="/">Home</a><a href="/#services">Our services</a><a href="/booking.html">Book a delivery</a><a href="/tracking.html">Track parcel</a><a href="/partner.html">Partner portal</a></div></div><div><h4>Our services</h4><div class="footer-links"><a href="/booking.html?service=Local%20Delivery">Local delivery</a><a href="/booking.html?service=International%20Shipping">International shipping</a><a href="/booking.html?service=Air%20Freight">Air freight</a><a href="/booking.html?service=Cargo%20Solutions">Cargo solutions</a></div></div><div><h4>Service details</h4><div class="footer-links"><span data-cur-region>South Africa · Local &amp; international courier</span><span>Online <span data-cur-code>ZAR</span> payments via Paystack</span><span>Mon–Sat · Customer support</span></div></div></div><div class="copyright"><span>© <span id="year"></span> DeliverySPEED Logistics. All rights reserved.</span><span>Privacy Policy · Terms &amp; Conditions</span></div></footer>
+</div>
+<nav class="bottom-nav" aria-label="Mobile navigation" data-page="booking">
+  <a href="/#home" data-tab="home"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></a>
+  <a href="/#services" data-tab="services"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span><span>Services</span></a>
+  <a href="/booking.html" data-tab="booking" class="tab-book" aria-current="page" aria-label="Book a delivery"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Book</span></a>
+  <a href="/tracking.html" data-tab="tracking"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track</span></a>
+  <a href="/#contact" data-tab="contact"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 7 8 6 8-6"/></svg></span><span>Contact</span></a>
+</nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="/src/theme.js"></script>
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/booking-flow.js"></script>
+</body></html>

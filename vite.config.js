@@ -6,6 +6,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, "index.html"),
+        booking: resolve(__dirname, "booking.html"),
+        tracking: resolve(__dirname, "tracking.html"),
         admin: resolve(__dirname, "admin.html"),
         partner: resolve(__dirname, "partner.html")
       }

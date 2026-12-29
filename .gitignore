@@ -8,3 +8,6 @@ admin-token.txt
 supabase/.temp/
 *.log
 .DS_Store
+
+.vercel
+.env*

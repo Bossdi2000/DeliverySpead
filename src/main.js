@@ -1,67 +1,104 @@
-document.getElementById("year").textContent = new Date().getFullYear();
+const $ = (id) => document.getElementById(id);
+const scheduleIdle = window.requestIdleCallback || (fn => setTimeout(fn, 300));
+const yearEl = $("year");
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-const nav = document.getElementById("navlinks");
-const menuBtn = document.getElementById("menuBtn");
-menuBtn.addEventListener("click", () => nav.classList.toggle("open"));
-nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+const nav = $("navlinks");
+const menuBtn = $("menuBtn");
+if (nav && menuBtn) {
+  menuBtn.addEventListener("click", () => nav.classList.toggle("open"));
+  nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+}
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let motionApi = null;
-
-const slides = [...document.querySelectorAll("#heroSlides img")];
-const dots = [...document.querySelectorAll(".slide-dots button")];
-const slideTitle = document.getElementById("heroSlideTitle");
-const slideSub = document.getElementById("heroSlideSub");
-const captions = [
-  ["Your delivery, in motion.", "Book, track and stay informed."],
-  ["Careful handling at every stop.", "Local collection and sorting."],
-  ["Local and international routes.", "Parcels and cargo, door to door."]
-];
-let current = 0;
-let carouselTimer = null;
 let heroVisible = true;
 
-function showSlide(next) {
-  if (next === current) return;
-  const prev = current;
-  current = next;
-  dots.forEach((d, i) => d.classList.toggle("active", i === current));
-  slideTitle.textContent = captions[current][0];
-  slideSub.textContent = captions[current][1];
-  if (motionApi) {
-    motionApi.animate(slides[prev], { opacity: 0, scale: 1.03 }, { duration: 0.5, ease: "easeInOut" });
-    motionApi.animate(slides[current], { opacity: 1, scale: 1 }, { duration: 0.65, ease: [0.22, 1, 0.36, 1] });
-  } else {
-    slides[prev].classList.remove("is-active");
-    slides[current].classList.add("is-active");
+(() => {
+  const heroPanel = document.querySelector(".hero-panel");
+  if (!heroPanel) return;
+  const slides = [...document.querySelectorAll("#heroSlides img")];
+  const dots = [...document.querySelectorAll(".slide-dots button")];
+  const slideTitle = $("heroSlideTitle");
+  const slideSub = $("heroSlideSub");
+  const captions = [
+    ["Your delivery, in motion.", "Book, track and stay informed."],
+    ["Careful handling at every stop.", "Local collection and sorting."],
+    ["Local and international routes.", "Parcels and cargo, door to door."]
+  ];
+  let current = 0;
+  let carouselTimer = null;
+  const hasCarousel = slides.length > 1 && dots.length === slides.length && slideTitle && slideSub;
+
+  function showSlide(next) {
+    if (next === current) return;
+    const prev = current;
+    current = next;
+    dots.forEach((d, i) => d.classList.toggle("active", i === current));
+    slideTitle.textContent = captions[current][0];
+    slideSub.textContent = captions[current][1];
+    if (motionApi) {
+      motionApi.animate(slides[prev], { opacity: 0, scale: 1.03 }, { duration: 0.5, ease: "easeInOut" });
+      motionApi.animate(slides[current], { opacity: 1, scale: 1 }, { duration: 0.65, ease: [0.22, 1, 0.36, 1] });
+    } else {
+      slides[prev].classList.remove("is-active");
+      slides[current].classList.add("is-active");
+    }
   }
-}
+  function startCarousel() {
+    if (reduceMotion || !hasCarousel || carouselTimer || !heroVisible || document.hidden) return;
+    carouselTimer = setInterval(() => showSlide((current + 1) % slides.length), 5000);
+  }
+  function stopCarousel() {
+    if (carouselTimer) clearInterval(carouselTimer);
+    carouselTimer = null;
+  }
+  if (hasCarousel) {
+    dots.forEach((dot, i) => dot.addEventListener("click", () => {
+      showSlide(i);
+      stopCarousel();
+      startCarousel();
+    }));
+    scheduleIdle(() => {
+      slides.slice(1).forEach(img => { if (img.dataset.src && !img.src) img.src = img.dataset.src; });
+    });
+  }
 
-function startCarousel() {
-  if (reduceMotion || carouselTimer || !heroVisible || document.hidden) return;
-  carouselTimer = setInterval(() => showSlide((current + 1) % slides.length), 5000);
-}
-function stopCarousel() {
-  if (carouselTimer) clearInterval(carouselTimer);
-  carouselTimer = null;
-}
-dots.forEach((dot, i) => dot.addEventListener("click", () => {
-  showSlide(i);
-  stopCarousel();
-  startCarousel();
-}));
-new IntersectionObserver(entries => {
-  heroVisible = entries[0].isIntersecting;
-  heroVisible ? startCarousel() : stopCarousel();
-}, { threshold: 0.15 }).observe(document.querySelector(".hero-panel"));
-document.addEventListener("visibilitychange", () => document.hidden ? stopCarousel() : startCarousel());
+  const video = heroPanel.querySelector(".hero-video");
+  const videoToggle = heroPanel.querySelector(".hero-video-toggle");
+  const playVideo = () => { if (video && heroVisible && !document.hidden && !reduceMotion) video.play().catch(() => {}); };
+  const pauseVideo = () => { if (video) video.pause(); };
+  const syncToggle = () => {
+    if (!videoToggle || !video) return;
+    const paused = video.paused || reduceMotion;
+    videoToggle.setAttribute("aria-label", paused ? "Play background video" : "Pause background video");
+    videoToggle.setAttribute("title", paused ? "Play background video" : "Pause background video");
+    videoToggle.classList.toggle("is-paused", paused);
+  };
+  if (video) {
+    if (reduceMotion) { video.removeAttribute("autoplay"); pauseVideo(); }
+    else playVideo();
+    video.addEventListener("play", syncToggle);
+    video.addEventListener("pause", syncToggle);
+    syncToggle();
+    if (videoToggle) videoToggle.addEventListener("click", () => {
+      if (reduceMotion) return;
+      if (video.paused) playVideo(); else pauseVideo();
+      syncToggle();
+    });
+  }
+  if (videoToggle && reduceMotion) videoToggle.style.display = "none";
 
-const scheduleIdle = window.requestIdleCallback || (fn => setTimeout(fn, 300));
-scheduleIdle(() => {
-  slides.slice(1).forEach(img => {
-    if (img.dataset.src && !img.src) img.src = img.dataset.src;
+  new IntersectionObserver(entries => {
+    heroVisible = entries[0].isIntersecting;
+    if (heroVisible) { startCarousel(); playVideo(); }
+    else { stopCarousel(); pauseVideo(); }
+  }, { threshold: 0.15 }).observe(heroPanel);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { stopCarousel(); pauseVideo(); }
+    else { startCarousel(); playVideo(); }
   });
-});
+})();
 
 const SUPABASE_URL = (window.DELIVERYSPEED_SUPABASE_URL || import.meta.env.VITE_SUPABASE_URL || "https://mnmnsrzebufydycdbvjj.supabase.co").replace(/\/$/, "");
 const SUPABASE_ANON_KEY = window.DELIVERYSPEED_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ubW5zcnplYnVmeWR5Y2RidmpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxOTQzMDQsImV4cCI6MjExMzc3MDMwNH0.tiWQrxi7mgMA1FBsmXATmvo_Jx7cbAfkf6NpA4-MG0U";
@@ -208,7 +245,8 @@ let currentQuote = null;
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
 function renderQuote(quote, meta = {}) {
-  const box = document.getElementById("quoteResult");
+  const box = $("quoteResult");
+  if (!box) return;
   box.style.display = "block";
   document.getElementById("quoteRefLabel").textContent = meta.ref ? `Quote ${meta.ref}` : "DeliverySPEED Quote (estimate)";
   document.getElementById("quoteTotal").textContent = money(quote.total);
@@ -236,7 +274,8 @@ function renderQuote(quote, meta = {}) {
 }
 
 function setNotice(msg, kind) {
-  const el = document.getElementById("quoteNotice");
+  const el = $("quoteNotice");
+  if (!el) return;
   el.textContent = msg;
   el.className = "notice " + (kind || "");
 }
@@ -296,7 +335,8 @@ function renderMyBookings() {
     </div>`).join("");
   wrap.querySelectorAll("[data-track]").forEach(btn => btn.addEventListener("click", () => {
     const ref = btn.getAttribute("data-track") || "";
-    document.getElementById("trackingNumber").value = ref;
+    const ti = $("trackingNumber");
+    if (ti) ti.value = ref;
     trackByRef(ref);
   }));
   wrap.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", async () => {
@@ -309,9 +349,10 @@ async function handleCalculate() {
   const form = readQuoteForm();
   const missing = validateQuoteForm(form);
   if (missing.length) { setNotice("Please complete: " + missing.join(", ") + ".", "warn"); return null; }
-  const calcBtn = document.getElementById("calcQuoteBtn");
-  const payBtn = document.getElementById("bookPayBtn");
-  calcBtn.disabled = true; payBtn.disabled = true;
+  const calcBtn = $("calcQuoteBtn");
+  const payBtn = $("bookPayBtn");
+  if (calcBtn) calcBtn.disabled = true;
+  if (payBtn) payBtn.disabled = true;
   setNotice("Calculating distance and delivery price...", "");
   try {
     const data = await getServerQuote(form);
@@ -340,7 +381,8 @@ async function handleCalculate() {
     saveLocalQuote(currentQuote, form);
     return currentQuote;
   } finally {
-    calcBtn.disabled = false; payBtn.disabled = false;
+    if (calcBtn) calcBtn.disabled = false;
+    if (payBtn) payBtn.disabled = false;
   }
 }
 
@@ -348,7 +390,8 @@ async function handleConfirmBooking() {
   if (!currentQuote || !currentQuote.ref || currentQuote.localEstimate) {
     setNotice("Please calculate an official quote first (server connection required).", "warn"); return;
   }
-  const btn = document.getElementById("confirmBookingBtn");
+  const btn = $("confirmBookingBtn");
+  if (!btn) return;
   btn.disabled = true; btn.textContent = "Confirming booking...";
   try {
     const url = fnUrl("booking");
@@ -358,8 +401,8 @@ async function handleConfirmBooking() {
     });
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(data.error || data.detail || "Could not confirm booking");
-    const box = document.getElementById("bookingSuccess");
-    box.style.display = "block";
+    const box = $("bookingSuccess");
+    if (box) box.style.display = "block";
     box.innerHTML = "<strong>Booking confirmed.</strong><br>Your tracking number: <strong>" + escapeHtml(currentQuote.ref) + "</strong> <button class='copy-ref-btn' type='button' id='copyBookingRef'>Copy tracking ID</button><br>Total: <strong>" + money(currentQuote.total) + "</strong>. Status: <strong>" + escapeHtml(String(data.status || "confirmed").replace(/_/g, " ")) + "</strong>.<div style='margin-top:10px'><button class='btn btn-orange btn-sm' type='button' id='successPayBtn'>Pay " + money(currentQuote.total) + " securely with Paystack →</button></div>";
     document.getElementById("copyBookingRef")?.addEventListener("click", async (ev) => { try { await navigator.clipboard.writeText(currentQuote.ref); ev.target.textContent = "Copied"; } catch (_) {} });
     document.getElementById("successPayBtn")?.addEventListener("click", () => {
@@ -369,7 +412,7 @@ async function handleConfirmBooking() {
     setNotice(`Booking ${currentQuote.ref} confirmed. Complete payment via Paystack below or pay later from Track Parcel.`, "ok");
     saveLocalQuote(currentQuote, readQuoteForm(), "Confirmed - payment due");
     showPaystackBox(currentQuote.ref, currentQuote.total, readQuoteForm().customerEmail);
-    document.getElementById("paystackBox").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    $("paystackBox")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
   } catch (err) {
     setNotice("Booking could not be confirmed: " + err.message, "warn");
   } finally {
@@ -377,19 +420,21 @@ async function handleConfirmBooking() {
   }
 }
 
-document.getElementById("calcQuoteBtn").addEventListener("click", () => handleCalculate());
-document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+$("calcQuoteBtn")?.addEventListener("click", () => handleCalculate());
+$("bookingForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = await handleCalculate();
   if (q && !q.localEstimate) {
-    const box = document.getElementById("bookingSuccess");
-    box.style.display = "block";
-    box.innerHTML = "<strong>Quote ready.</strong><br>Your tracking number: <strong>" + escapeHtml(q.ref) + "</strong> <button class='copy-ref-btn' type='button' id='copyQuoteRef'>Copy tracking ID</button><br>Total <strong>" + money(q.total) + "</strong>. Review the breakdown below and click <strong>Confirm booking</strong>.";
-    document.getElementById("copyQuoteRef")?.addEventListener("click", async (ev) => { try { await navigator.clipboard.writeText(q.ref); ev.target.textContent = "Copied"; } catch (_) {} });
-    box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    const box = $("bookingSuccess");
+    if (box) {
+      box.style.display = "block";
+      box.innerHTML = "<strong>Quote ready.</strong><br>Your tracking number: <strong>" + escapeHtml(q.ref) + "</strong> <button class='copy-ref-btn' type='button' id='copyQuoteRef'>Copy tracking ID</button><br>Total <strong>" + money(q.total) + "</strong>. Review the breakdown below and click <strong>Confirm booking</strong>.";
+      document.getElementById("copyQuoteRef")?.addEventListener("click", async (ev) => { try { await navigator.clipboard.writeText(q.ref); ev.target.textContent = "Copied"; } catch (_) {} });
+      box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    }
   }
 });
-const confirmBookingBtn = document.getElementById("confirmBookingBtn"); if (confirmBookingBtn) confirmBookingBtn.addEventListener("click", handleConfirmBooking);
+$("confirmBookingBtn")?.addEventListener("click", handleConfirmBooking);
 
 renderMyBookings();
 
@@ -413,15 +458,17 @@ function savedEmailForRef(ref) {
 }
 
 function showPaystackBox(ref, total, email) {
-  const box = document.getElementById("paystackBox");
+  const box = $("paystackBox");
   if (!box || !ref) return;
   box.style.display = "block";
   box.dataset.ref = ref;
-  document.getElementById("psAmount").textContent = money(total);
-  const emailInput = document.getElementById("psEmail");
+  const amountEl = $("psAmount");
+  if (amountEl) amountEl.textContent = money(total);
+  const emailInput = $("psEmail");
+  const btn = $("payNowBtn");
+  if (!emailInput || !btn) return;
   if (email) emailInput.value = email;
-  else if (!emailInput.value) emailInput.value = savedEmailForRef(ref) || document.getElementById("email").value.trim();
-  const btn = document.getElementById("payNowBtn");
+  else if (!emailInput.value) emailInput.value = savedEmailForRef(ref) || ($("email")?.value.trim() || "");
   btn.disabled = false;
   btn.textContent = "Pay " + money(total) + " with Paystack";
 }
@@ -485,10 +532,13 @@ function applyInlinePaymentPaid(ref, verifyData, setPayMsg) {
   }
   const successPayBtn = document.getElementById("successPayBtn");
   if (successPayBtn && payBox && payBox.dataset.ref === ref) { successPayBtn.disabled = true; successPayBtn.textContent = "Paid ✓"; }
+  const trackLink = $("trackResult")
+    ? ""
+    : ' <a class="chip-btn" href="/tracking.html?ref=' + encodeURIComponent(ref) + '">View live tracking →</a>';
   try {
     setCallbackBanner(
       "<strong>Payment confirmed via Paystack!</strong> " + (amountText ? "Amount: <strong>" + amountText + "</strong>. " : "") +
-      "Tracking ID: <strong>" + escapeHtml(ref) + "</strong>.",
+      "Tracking ID: <strong>" + escapeHtml(ref) + "</strong>." + trackLink,
       "paid"
     );
   } catch (_) {}
@@ -696,7 +746,7 @@ async function verifyPaystackReturn(referenceInput) {
   const reference = String(referenceInput || "").trim();
   if (!reference) return;
   setCallbackBanner("<strong>Verifying your Paystack payment...</strong><br><small>Reference: " + escapeHtml(reference) + "</small>", "pending");
-  document.getElementById("tracking").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  $("tracking")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   try {
     const resp = await fetch(psFnUrl("paystack-verify"), {
       method: "POST",
@@ -735,9 +785,9 @@ async function verifyPaystackReturn(referenceInput) {
   }
 }
 
-document.getElementById("payNowBtn")?.addEventListener("click", () => {
-  const ref = document.getElementById("paystackBox").dataset.ref || (currentQuote && currentQuote.ref) || "";
-  startPaystackCheckout(ref, document.getElementById("psEmail").value.trim(), document.getElementById("payNotice"), document.getElementById("payNowBtn"));
+$("payNowBtn")?.addEventListener("click", () => {
+  const ref = $("paystackBox")?.dataset.ref || (currentQuote && currentQuote.ref) || "";
+  startPaystackCheckout(ref, $("psEmail")?.value.trim(), $("payNotice"), $("payNowBtn"));
 });
 
 (() => {
@@ -746,12 +796,17 @@ document.getElementById("payNowBtn")?.addEventListener("click", () => {
   if (reference) { verifyPaystackReturn(reference); return; }
   const payment = p.get("payment");
   const ref = p.get("ref");
-  if (!payment || !ref) return;
+  if (!payment || !ref) {
+    if (!$("trackResult")) return;
+    const autoRef = p.get("ref");
+    if (autoRef) trackByRef(autoRef);
+    return;
+  }
   setCallbackBanner(payment === "cancelled"
     ? "<strong>Payment cancelled.</strong> Reference <strong>" + escapeHtml(ref) + "</strong> was not charged. You can track it below or pay anytime."
     : "<strong>Payment return received.</strong> Check tracking status below to confirm payment on our server.", "pending");
   if (payment !== "cancelled") verifyPaystackReturn(ref);
-  document.getElementById("tracking").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  $("tracking")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
 })();
 const STATUS_STEPS = ["quoted", "confirmed", "collected", "in_transit", "delivered"];
 let trackMap = null;
@@ -768,9 +823,10 @@ function statusBlock(status) {
 }
 
 function showTrackingMap(q) {
-  const wrap = document.getElementById("trackMapWrap");
-  const link = document.getElementById("trackMapLink");
-  const meta = document.getElementById("trackMapMeta");
+  const wrap = $("trackMapWrap");
+  const link = $("trackMapLink");
+  const meta = $("trackMapMeta");
+  if (!wrap || !link || !meta) return;
   const lat = Number(q.current_lat);
   const lng = Number(q.current_lng);
   const hasCoords = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
@@ -818,15 +874,11 @@ function wireCopyRef(ref) {
 
 async function trackByRef(refInput) {
   const ref = String(refInput || "").trim().toUpperCase();
-  const result = document.getElementById("trackResult");
+  const result = $("trackResult");
+  if (!result || !ref) return;
   result.style.display = "block";
-  if (!ref) return;
-  document.getElementById("trackingNumber").value = ref;
-  if (ref === "DS10001") {
-    result.innerHTML = "<strong>DS10001 Sample shipment</strong><br>Booking received<br>Parcel details recorded<br>In transit - sample status only<br><small>This is demonstration data, not a live shipment update.</small>";
-    document.getElementById("trackMapWrap").style.display = "none";
-    return;
-  }
+  const trackInput = $("trackingNumber");
+  if (trackInput) trackInput.value = ref;
   result.innerHTML = "<small>Looking up " + escapeHtml(ref) + "...</small>";
   try {
     const url = fnUrl("quote") + "?ref=" + encodeURIComponent(ref);
@@ -879,21 +931,41 @@ async function trackByRef(refInput) {
   document.getElementById("trackMapWrap").style.display = "none";
 }
 
-document.getElementById("trackForm").addEventListener("submit", async e => {
+$("trackForm")?.addEventListener("submit", async e => {
   e.preventDefault();
-  trackByRef(document.getElementById("trackingNumber").value);
+  trackByRef($("trackingNumber")?.value);
 });
-const tabs = [...document.querySelectorAll(".bottom-nav a")];
-const tabSections = tabs.map(a => document.querySelector(a.getAttribute("href")));
-if (tabSections.every(Boolean)) {
-  const tabObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const i = tabSections.indexOf(entry.target);
-      tabs.forEach((tab, n) => tab.classList.toggle("active", n === i));
+const bottomNav = document.querySelector(".bottom-nav");
+if (bottomNav) {
+  const tabs = [...bottomNav.querySelectorAll("a")];
+  const setActiveTab = (index) => {
+    tabs.forEach((tab, n) => {
+      const on = n === index;
+      tab.classList.toggle("active", on);
+      if (on) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
     });
-  }, { rootMargin: "-35% 0px -55% 0px" });
-  tabSections.forEach(sec => tabObserver.observe(sec));
+  };
+  const activePage = bottomNav.dataset.page;
+  if (activePage) {
+    const idx = tabs.findIndex(t => t.dataset.tab === activePage);
+    if (idx >= 0) setActiveTab(idx);
+  } else {
+    tabs.forEach((tab, n) => tab.addEventListener("click", () => setActiveTab(n)));
+    const tabSections = tabs.map(a => {
+      const href = a.getAttribute("href") || "";
+      return href.startsWith("#") ? document.querySelector(href) : null;
+    });
+    if (tabSections.every(Boolean)) {
+      const tabObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          setActiveTab(tabSections.indexOf(entry.target));
+        });
+      }, { rootMargin: "-35% 0px -55% 0px" });
+      tabSections.forEach(sec => tabObserver.observe(sec));
+    }
+  }
 }
 
 if (!reduceMotion) {
@@ -915,3 +987,54 @@ if (!reduceMotion) {
     } catch (err) {}
   });
 }
+
+(() => {
+  const track = $("serviceTrack");
+  if (!track) return;
+  const cards = [...track.querySelectorAll(".service-card")];
+  if (!cards.length) return;
+  const prev = document.querySelector("[data-carousel-prev]");
+  const next = document.querySelector("[data-carousel-next]");
+  const dotsWrap = document.querySelector(".carousel-dots");
+  let active = 0;
+
+  const dots = cards.map((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "carousel-dot" + (i === 0 ? " active" : "");
+    dot.setAttribute("role", "tab");
+    dot.setAttribute("aria-label", "Show service " + (i + 1));
+    dot.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    dotsWrap?.appendChild(dot);
+    return dot;
+  });
+
+  const stepSize = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cards[0].offsetWidth;
+
+  const update = () => {
+    active = Math.max(0, Math.min(cards.length - 1, Math.round(track.scrollLeft / stepSize())));
+    dots.forEach((dot, i) => {
+      const on = i === active;
+      dot.classList.toggle("active", on);
+      dot.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (prev) prev.disabled = track.scrollLeft <= 2;
+    if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+  };
+
+  const go = (index) => {
+    const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
+    track.scrollTo({ left: card.offsetLeft - cards[0].offsetLeft, behavior: "auto" });
+  };
+
+  prev?.addEventListener("click", () => go(active - 1));
+  next?.addEventListener("click", () => go(active + 1));
+  dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
+  track.addEventListener("scroll", () => window.requestAnimationFrame(update), { passive: true });
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+  });
+  window.addEventListener("resize", update);
+  update();
+})();
